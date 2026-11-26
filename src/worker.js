@@ -110,9 +110,10 @@ export class MeetHub extends DurableObject {
     if (rec && now - rec.since > FAILED_LOGIN_WINDOW_MS) this.failed.delete(ip);
     const cur = this.failed.get(ip);
     if (cur && cur.count >= MAX_FAILED_LOGINS) return { ok: false, status: 429, message: "Too many wrong passcodes. Wait 10 minutes and try again." };
-    const pin = this.env.SCOREKEEPER_PIN;
+    // Ignore stray spaces or line breaks around the passcode (easy to paste by accident).
+    const pin = String(this.env.SCOREKEEPER_PIN || "").trim();
     if (!pin) return { ok: false, status: 503, message: "No scorekeeper passcode is set up yet. Add the SCOREKEEPER_PIN secret in Cloudflare." };
-    const given = request.headers.get("x-scorekeeper-pin") || "";
+    const given = (request.headers.get("x-scorekeeper-pin") || "").trim();
     if (given && sameSecret(given, pin)) return { ok: true };
     const next = cur || { count: 0, since: now };
     next.count++;

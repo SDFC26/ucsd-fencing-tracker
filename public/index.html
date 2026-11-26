@@ -298,7 +298,7 @@ main { padding-block: 16px 40px; display: flex; flex-direction: column; gap: 14p
     <p style="margin:0;color:var(--muted)">Enter the scorekeeper passcode to add meets and enter scores on this phone. Everyone else can watch without it.</p>
     <div class="field">
       <label for="pin-in">Passcode</label>
-      <input id="pin-in" type="password" autocomplete="current-password" maxlength="100">
+      <input id="pin-in" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="100">
     </div>
     <p class="err" id="pin-err" hidden></p>
     <div class="sheet-actions">
@@ -869,7 +869,7 @@ main { padding-block: 16px 40px; display: flex; flex-direction: column; gap: 14p
   $("pin-cancel").onclick = () => { $("pin-sheet").hidden = true; };
   $("pin-form").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const pin = $("pin-in").value;
+    const pin = $("pin-in").value.trim();
     const err = $("pin-err");
     if (!pin) { err.textContent = "Type the passcode."; err.hidden = false; return; }
     const btn = $("pin-save"); btn.disabled = true;
