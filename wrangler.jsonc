@@ -10,5 +10,7 @@
     "bindings": [{ "name": "MEET_HUB", "class_name": "MeetHub" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["MeetHub"] }],
+  // Keep variables set in the Cloudflare dashboard when a new version deploys from GitHub.
+  "keep_vars": true,
   "observability": { "enabled": true }
 }
