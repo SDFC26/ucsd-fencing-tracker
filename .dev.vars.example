@@ -1,0 +1,2 @@
+# Copy to .dev.vars for local testing with `npm run dev`. Never commit .dev.vars.
+SCOREKEEPER_PIN=change-me

@@ -1,0 +1,12 @@
+{
+  "name": "ucsd-fencing-tracker",
+  "private": true,
+  "description": "Live scoreboard for UCSD NCAA fencing dual meets.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.158.0"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ucsd-fencing-tracker",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-09-01",
+  // The app (HTML, logos, icons) is served straight from ./public.
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // One Durable Object stores every meet and match and pushes live updates.
+  "durable_objects": {
+    "bindings": [{ "name": "MEET_HUB", "class_name": "MeetHub" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["MeetHub"] }],
+  "observability": { "enabled": true }
+}

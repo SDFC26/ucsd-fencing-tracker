@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>UCSD Fencing Meet Tracker</title>
+<meta name="description" content="Live scores for UCSD NCAA fencing dual meets: men's and women's matches, Saber, Foil and Épée, and results by date.">
+<meta name="theme-color" content="#182b49">
+<link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="UCSD Fencing">
+<meta property="og:type" content="website">
+<meta property="og:title" content="UCSD Fencing Meet Tracker">
+<meta property="og:description" content="Live scores and results for UCSD fencing meets.">
+<meta property="og:image" content="/brand/share.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: phone-first. Sticky navy header with the meet picker and Men / Women / Results tabs; a match strip per gender, then the live scoreboard and one stepper strip per weapon. Results lists every meet by date. */
+:root {
+  --navy: #182b49;        /* UCSD navy */
+  --gold: #c69214;        /* UCSD gold */
+  --gold-soft: #f3e3b8;
+  --bg: #f3f5f9;
+  --surface: #ffffff;
+  --fg: #14213a;
+  --muted: #5d6a80;
+  --line: #dde2ec;
+  --opp: #8a3a3a;
+  --opp-soft: #f2dede;
+  --win: #1f7a4d;
+  --win-soft: #dcefe4;
+  --ucsd-ink: #182b49;
+  --ink-on-navy: #ffffff;
+  --display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --navy: #22385d; --gold: #e0ab2e; --gold-soft: #4a3d17; --bg: #0d1524; --surface: #16213a;
+    --fg: #e8edf6; --muted: #9aa7bd; --line: #2a3756; --opp: #e38b8b; --opp-soft: #43242a; --win: #49c286; --win-soft: #173a2a;
+    --ucsd-ink: #e0ab2e; --ink-on-navy: #ffffff; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --navy: #22385d; --gold: #e0ab2e; --gold-soft: #4a3d17; --bg: #0d1524; --surface: #16213a;
+  --fg: #e8edf6; --muted: #9aa7bd; --line: #2a3756; --opp: #e38b8b; --opp-soft: #43242a; --win: #49c286; --win-soft: #173a2a;
+  --ucsd-ink: #e0ab2e; --ink-on-navy: #ffffff; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.45; -webkit-tap-highlight-color: transparent; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--navy); }
+.wrap { max-width: 560px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--navy); color: var(--ink-on-navy); }
+.hdr { display: flex; flex-direction: column; gap: 10px; padding-block: 12px 0; }
+.toprow { display: flex; align-items: center; gap: 10px; }
+.brand { display: flex; align-items: center; gap: 8px; font-family: var(--display); font-weight: 700; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
+.meetpick { flex: 1; min-width: 0; display: flex; gap: 8px; justify-content: flex-end; }
+.meetpick select { min-width: 0; max-width: 100%; flex: 0 1 auto; background: rgba(255,255,255,.1); color: var(--ink-on-navy); border: 1px solid rgba(255,255,255,.25); border-radius: 8px; padding: 6px 8px; font: 500 13px var(--body); }
+.meetpick select option { color: #14213a; background: #fff; }
+.btn-ghost { background: transparent; color: var(--ink-on-navy); border: 1px solid rgba(255,255,255,.35); border-radius: 8px; padding: 6px 12px; font: 600 13px var(--body); white-space: nowrap; }
+.conn { font-size: 12px; text-align: center; padding: 6px 10px; border-radius: 8px; background: var(--gold-soft); color: var(--fg); }
+.btn-new { background: var(--gold); color: #1b1404; border: 0; border-radius: 8px; padding: 6px 12px; font: 700 13px var(--body); white-space: nowrap; }
+.meet-title { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; row-gap: 2px; min-width: 0; }
+.meet-title h1 { margin: 0; flex: 1 1 100%; font: 800 26px/1.05 var(--display); text-transform: uppercase; letter-spacing: .01em; min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
+.meet-title .date { font: 600 14px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
+.meet-title .edit { margin-left: auto; background: none; border: 0; color: rgba(255,255,255,.75); font-size: 12px; text-decoration: underline; padding: 2px 0; white-space: nowrap; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; }
+.tab { background: none; border: 0; border-bottom: 3px solid transparent; color: rgba(255,255,255,.7); padding: 10px 2px 9px; font: 700 15px var(--display); letter-spacing: .12em; text-transform: uppercase; display: flex; gap: 6px; justify-content: center; align-items: center; min-width: 0; }
+.tab[aria-selected="true"] { color: var(--ink-on-navy); border-bottom-color: var(--gold); }
+.tab .mini { font-variant-numeric: tabular-nums; font-family: var(--body); font-size: 11px; font-weight: 600; letter-spacing: 0; background: rgba(255,255,255,.12); padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
+.tab .mini.final { background: var(--gold); color: #1b1404; }
+
+main { padding-block: 16px 40px; display: flex; flex-direction: column; gap: 14px; }
+.note { font-size: 13px; color: var(--muted); text-align: center; margin: 0; }
+.note.warn { color: var(--opp); }
+
+.logo { display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--s, 40px); height: var(--s, 40px); border-radius: 50%; background: #fff; padding: calc(var(--s, 40px) * .1); object-fit: contain; box-shadow: 0 0 0 1px rgba(20,33,58,.12); }
+.logo.badge { background: var(--gold-soft); color: var(--fg); font: 800 calc(var(--s, 40px) * .36) var(--display); letter-spacing: .02em; padding: 0; }
+
+/* match strip */
+.strip { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 4px; scrollbar-width: thin; }
+.chip { display: flex; align-items: center; gap: 8px; flex: none; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 12px 5px 5px; font-size: 13px; font-weight: 600; }
+.chip .sc { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600; }
+.chip[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+.chip.add { padding: 8px 14px; border-style: dashed; color: var(--muted); }
+
+.board { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.score { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 8px; }
+.side { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.side.r { text-align: right; }
+.side .who { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.side.r .who { flex-direction: row-reverse; }
+.side .name { font: 700 13px var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side .num { font: 800 76px/0.9 var(--display); font-variant-numeric: tabular-nums; }
+.side.u .num { color: var(--ucsd-ink); }
+.side.o .num { color: var(--opp); }
+.dash { font: 600 15px var(--display); color: var(--muted); letter-spacing: .1em; padding-bottom: 12px; text-transform: uppercase; }
+.race { display: flex; flex-direction: column; gap: 6px; }
+.race-bar { height: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.race-bar > div { background: var(--line); border-radius: 6px; overflow: hidden; position: relative; }
+.race-bar .fu { position: absolute; inset: 0 auto 0 0; background: var(--ucsd-ink); border-radius: 6px; transition: width .25s; }
+.race-bar .fo { position: absolute; inset: 0 0 0 auto; background: var(--opp); border-radius: 6px; transition: width .25s; }
+.race-legend { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.status { font-size: 14px; font-weight: 600; text-align: center; padding: 8px 10px; border-radius: 8px; background: var(--bg); }
+.status.final { background: var(--gold-soft); color: var(--fg); }
+
+.weapons { display: flex; flex-direction: column; gap: 10px; }
+.wpn { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+.wpn-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.wpn-h h2 { margin: 0; font: 800 22px var(--display); text-transform: uppercase; letter-spacing: .04em; }
+.wpn-h .bouts { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pips { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; }
+.pips span { height: 6px; border-radius: 3px; background: var(--line); }
+.pips span.u { background: var(--ucsd-ink); }
+.pips span.o { background: var(--opp); }
+.rows { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stepper { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.stepper .lbl { font: 700 12px var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctrl { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--bg); }
+.ctrl button { height: 48px; border: 0; background: transparent; font: 700 24px var(--display); }
+.ctrl button:disabled { opacity: .3; cursor: default; }
+.ctrl .plus { background: var(--navy); color: var(--ink-on-navy); }
+.stepper.o .ctrl .plus { background: var(--opp); color: #fff; }
+.ctrl .plus:disabled { background: var(--line); color: var(--muted); opacity: 1; }
+.ctrl .val { text-align: center; font: 800 30px var(--display); font-variant-numeric: tabular-nums; }
+.readonly .ctrl { grid-template-columns: 1fr; }
+.readonly .ctrl button { display: none; }
+
+.empty { background: var(--surface); border: 1px dashed var(--line); border-radius: 14px; padding: 26px 20px; text-align: center; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.empty h2 { margin: 0; font: 800 24px var(--display); text-transform: uppercase; }
+.empty p { margin: 0; color: var(--muted); max-width: 38ch; }
+
+/* results */
+.season { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rec { background: var(--navy); color: var(--ink-on-navy); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.rec .k { font: 700 12px var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.rec .v { font: 800 36px/1 var(--display); font-variant-numeric: tabular-nums; }
+.rec .s { font-size: 12px; opacity: .75; }
+.mcard { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.mcard-h { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mcard-h .d { font: 700 13px var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.mcard-h h2 { margin: 0; font: 800 21px/1.1 var(--display); text-transform: uppercase; min-width: 0; overflow-wrap: anywhere; }
+.gsec { display: flex; flex-direction: column; gap: 6px; }
+.gsec .gl { font: 700 12px var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.rrow { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 10px; width: 100%; text-align: left; background: var(--bg); border: 1px solid transparent; border-radius: 10px; padding: 6px 10px 6px 6px; }
+.rrow:hover { border-color: var(--line); }
+.rrow .op { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rrow .fs { font: 800 20px var(--display); font-variant-numeric: tabular-nums; }
+.pill { font: 700 11px var(--body); letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.pill.w { background: var(--win-soft); color: var(--win); }
+.pill.l { background: var(--opp-soft); color: var(--opp); }
+.pill.p { background: var(--gold-soft); color: var(--fg); }
+.bye { font-size: 13px; color: var(--muted); padding: 4px 2px; }
+
+.sheet-bg { position: fixed; inset: 0; z-index: 20; background: rgba(8,14,28,.55); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { background: var(--surface); color: var(--fg); width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; border-radius: 18px 18px 0 0; padding: 20px max(16px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 14px; }
+.sheet h2 { margin: 0; font: 800 24px var(--display); text-transform: uppercase; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label, .field .flabel { font-size: 13px; font-weight: 600; color: var(--muted); }
+.field select, .field input { font: 500 16px var(--body); padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); width: 100%; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg button { border: 0; background: var(--bg); padding: 10px; font: 700 15px var(--display); letter-spacing: .1em; text-transform: uppercase; }
+.seg button[aria-pressed="true"] { background: var(--navy); color: var(--ink-on-navy); }
+.school-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; max-height: 38vh; overflow-y: auto; padding: 2px; }
+.school { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); min-width: 0; }
+.school span { font-size: 11.5px; font-weight: 600; line-height: 1.2; text-align: center; overflow-wrap: break-word; hyphens: auto; max-width: 100%; }
+.school[aria-selected="true"] { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); background: var(--gold-soft); }
+.sheet-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.btn { border-radius: 10px; padding: 11px 18px; font-weight: 700; border: 1px solid var(--line); background: var(--surface); }
+.btn.primary { background: var(--navy); color: var(--ink-on-navy); border-color: var(--navy); }
+.btn.danger { color: var(--opp); border-color: var(--opp); background: transparent; margin-right: auto; }
+.btn:disabled { opacity: .5; cursor: default; }
+.err { color: var(--opp); font-size: 13px; margin: 0; }
+
+.alert-bg { position: fixed; inset: 0; z-index: 30; background: rgba(8,14,28,.7); display: flex; align-items: center; justify-content: center; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); }
+.alert { background: var(--navy); color: var(--ink-on-navy); border: 3px solid var(--gold); border-radius: 18px; padding: 26px 22px; max-width: 420px; width: 100%; text-align: center; display: flex; flex-direction: column; gap: 10px; animation: pop .35s ease-out; }
+.alert .eyebrow { font: 700 13px var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.alert .logos { display: flex; justify-content: center; align-items: center; gap: 14px; }
+.alert .logos .win { box-shadow: 0 0 0 4px var(--gold); }
+.alert .logos .lose { opacity: .55; }
+.alert h2 { margin: 0; font: 800 38px/1 var(--display); text-transform: uppercase; text-wrap: balance; }
+.alert .final-score { font: 800 64px/1 var(--display); font-variant-numeric: tabular-nums; color: var(--gold); }
+.alert .btn { align-self: center; background: var(--gold); color: #1b1404; border: 0; margin-top: 6px; }
+@keyframes pop { from { transform: scale(.85); opacity: .4; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .alert { animation: none; } .race-bar .fu, .race-bar .fo { transition: none; } }
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+.linkbtn { background: none; border: 0; color: var(--muted); text-decoration: underline; padding: 4px 0; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap hdr">
+    <div class="toprow">
+      <div class="brand" id="brand"><img src="/brand/icon-192.png" alt="" width="30" height="30" style="border-radius:7px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.18)">UCSD Fencing</div>
+      <div class="meetpick">
+        <select id="meet-select" aria-label="Choose a meet" hidden></select>
+        <button class="btn-new" id="btn-new" type="button" hidden>New meet</button>
+        <button class="btn-ghost" id="btn-scorekeeper" type="button" hidden>Scorekeeper</button>
+      </div>
+    </div>
+    <div class="meet-title">
+      <h1 id="meet-name">Meet tracker</h1>
+      <span class="date" id="meet-date-lbl"></span>
+      <button class="edit" id="btn-edit" type="button" hidden>Edit</button>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tab-men" data-v="men" aria-selected="true" type="button">Men <span class="mini" id="mini-men">–</span></button>
+      <button class="tab" role="tab" id="tab-women" data-v="women" aria-selected="false" type="button">Women <span class="mini" id="mini-women">–</span></button>
+      <button class="tab" role="tab" id="tab-results" data-v="results" aria-selected="false" type="button">Results</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <p class="note">Connecting to live scores…</p>
+</main>
+
+<!-- New / edit meet -->
+<div class="sheet-bg" id="meet-sheet" hidden>
+  <form class="sheet" id="meet-form">
+    <h2 id="meet-sheet-title">New meet</h2>
+    <div class="field">
+      <label for="meet-name-in">Meet name</label>
+      <input id="meet-name-in" maxlength="60" autocomplete="off" placeholder="e.g. NorCal Duals, Round 1">
+    </div>
+    <div class="field">
+      <label for="meet-date-in">Date</label>
+      <input id="meet-date-in" type="date">
+    </div>
+    <p class="err" id="meet-err" hidden></p>
+    <div class="sheet-actions">
+      <button class="btn danger" type="button" id="meet-delete" hidden>Delete meet</button>
+      <button class="btn" type="button" id="meet-cancel">Cancel</button>
+      <button class="btn primary" type="submit" id="meet-save">Create meet</button>
+    </div>
+  </form>
+</div>
+
+<!-- Add match -->
+<div class="sheet-bg" id="match-sheet" hidden>
+  <form class="sheet" id="match-form">
+    <h2>Add match</h2>
+    <div class="field">
+      <span class="flabel" id="g-label">Team</span>
+      <div class="seg" role="group" aria-labelledby="g-label">
+        <button type="button" id="g-men" data-g="men" aria-pressed="true">Men</button>
+        <button type="button" id="g-women" data-g="women" aria-pressed="false">Women</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="opp-search">Opponent (vs UC San Diego)</label>
+      <input id="opp-search" type="search" autocomplete="off" placeholder="Search schools">
+    </div>
+    <div class="school-grid" id="school-grid" role="listbox" aria-label="Schools"></div>
+    <div class="field" id="opp-other-wrap" hidden>
+      <label for="opp-other">School name</label>
+      <input id="opp-other" maxlength="40" autocomplete="off" placeholder="e.g. Caltech">
+    </div>
+    <div class="field">
+      <label for="opp-short">Short name on the scoreboard</label>
+      <input id="opp-short" maxlength="12" autocomplete="off">
+    </div>
+    <p class="err" id="match-err" hidden></p>
+    <div class="sheet-actions">
+      <button class="btn" type="button" id="match-cancel">Cancel</button>
+      <button class="btn primary" type="submit" id="match-save">Add match</button>
+    </div>
+  </form>
+</div>
+
+<!-- Confirm -->
+<div class="sheet-bg" id="confirm-sheet" hidden>
+  <div class="sheet">
+    <h2 id="confirm-title">Delete?</h2>
+    <p id="confirm-text" style="margin:0;color:var(--muted)"></p>
+    <div class="sheet-actions">
+      <button class="btn" type="button" id="confirm-cancel">Keep it</button>
+      <button class="btn danger" type="button" id="confirm-ok" style="margin-right:0">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Scorekeeper sign-in -->
+<div class="sheet-bg" id="pin-sheet" hidden>
+  <form class="sheet" id="pin-form">
+    <h2>Scorekeeper</h2>
+    <p style="margin:0;color:var(--muted)">Enter the scorekeeper passcode to add meets and enter scores on this phone. Everyone else can watch without it.</p>
+    <div class="field">
+      <label for="pin-in">Passcode</label>
+      <input id="pin-in" type="password" autocomplete="current-password" maxlength="100">
+    </div>
+    <p class="err" id="pin-err" hidden></p>
+    <div class="sheet-actions">
+      <button class="btn" type="button" id="pin-cancel">Cancel</button>
+      <button class="btn primary" type="submit" id="pin-save">Sign in</button>
+    </div>
+  </form>
+</div>
+
+<div class="alert-bg" id="alert" hidden role="alertdialog" aria-labelledby="alert-title">
+  <div class="alert">
+    <div class="eyebrow" id="alert-eyebrow">Men · Final</div>
+    <div class="logos" id="alert-logos"></div>
+    <h2 id="alert-title">UCSD wins!</h2>
+    <div class="final-score" id="alert-score">14–9</div>
+    <div id="alert-sub" style="opacity:.8;font-size:14px"></div>
+    <button class="btn" type="button" id="alert-ok">Got it</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  const WEAPONS = [["sabre", "Saber"], ["foil", "Foil"], ["epee", "Épée"]];
+  const BOUTS = 9, TO_WIN = 14, TOTAL = 27;
+  // [display name, scoreboard short name, logo file in logos/]
+  const SCHOOLS = [
+    ["Air Force", "Air Force", "u-s-air-force-academy"], ["Boston College", "BC", "boston-college"],
+    ["Brandeis", "Brandeis", "brandeis"], ["Brown", "Brown", "brown-university"],
+    ["CCNY", "CCNY", "ccny"], ["Cleveland State", "Cleveland St", "cleveland-state-university"],
+    ["Columbia-Barnard", "Columbia", "columbia-university-barnard-college"], ["Cornell", "Cornell", "cornell-university"],
+    ["Denison", "Denison", "denison"], ["Detroit Mercy", "Detroit", "university-of-detroit-mercy"],
+    ["Drew", "Drew", "drew"], ["Duke", "Duke", "duke-university"],
+    ["Fairleigh Dickinson", "FDU", "fairleigh-dickinson-university-metropolitan-campus"], ["Harvard", "Harvard", "harvard-university"],
+    ["Haverford", "Haverford", "haverford"], ["Hunter", "Hunter", "hunter"],
+    ["Incarnate Word", "UIW", "university-of-the-incarnate-word"], ["Johns Hopkins", "JHU", "johns-hopkins"],
+    ["Lafayette", "Lafayette", "lafayette-college"], ["Lawrence", "Lawrence", "lawrence"],
+    ["LIU", "LIU", "long-island-university"], ["MIT", "MIT", "mit"],
+    ["NJIT", "NJIT", "new-jersey-institute-of-technology"], ["North Carolina", "UNC", "university-of-north-carolina-chapel-hill"],
+    ["Northwestern", "Northwestern", "northwestern-university"], ["Notre Dame", "Notre Dame", "university-of-notre-dame"],
+    ["NYU", "NYU", "nyu"], ["Ohio State", "Ohio State", "the-ohio-state-university"],
+    ["Penn", "Penn", "university-of-pennsylvania"], ["Penn State", "Penn State", "pennsylvania-state-university"],
+    ["Princeton", "Princeton", "princeton-university"], ["Sacred Heart", "Sacred Heart", "sacred-heart-university"],
+    ["St. John's", "St. John's", "st-john-s-university-new-york"], ["Stanford", "Stanford", "stanford-university"],
+    ["Stevens", "Stevens", "stevens"], ["Temple", "Temple", "temple-university"],
+    ["Tufts", "Tufts", "tufts"], ["Vassar", "Vassar", "vassar"],
+    ["Wagner", "Wagner", "wagner-college"], ["Wayne State", "Wayne State", "wayne-state"],
+    ["Wellesley", "Wellesley", "wellesley"], ["Wheaton (MA)", "Wheaton", "wheaton-ma"],
+    ["Yale", "Yale", "yale-university"], ["Yeshiva", "Yeshiva", "yeshiva"]
+  ];
+  const UCSD_LOGO = "university-of-california-san-diego";
+  const LOGO_FILES = new Set(SCHOOLS.map((s) => s[2]).concat(UCSD_LOGO));
+  const GL = { men: "Men", women: "Women" };
+
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function makeLogo(file, name, size) {
+    let n;
+    if (file && LOGO_FILES.has(file)) {
+      n = document.createElement("img");
+      n.src = "/logos/" + file + ".webp"; n.alt = ""; n.width = size; n.height = size; n.decoding = "async";
+      n.className = "logo";
+    } else {
+      n = el("span", "logo badge", String(name || "?").replace(/[^A-Za-z ]/g, "").split(/\s+/).filter(Boolean).map((w) => w[0]).join("").slice(0, 3).toUpperCase() || "?");
+      n.setAttribute("aria-hidden", "true");
+    }
+    n.style.setProperty("--s", size + "px");
+    return n;
+  }
+  function oppLogo(m) { return m && typeof m.logo === "string" && LOGO_FILES.has(m.logo) ? m.logo : null; }
+  function num(v) { v = Number(v); return Number.isFinite(v) && v >= 0 ? Math.min(BOUTS, Math.floor(v)) : 0; }
+  function cell(m, w) { const c = (m && m[w]) || {}; return { u: num(c.u), o: num(c.o) }; }
+  function totals(m) { let u = 0, o = 0; WEAPONS.forEach(([w]) => { const c = cell(m, w); u += c.u; o += c.o; }); return { u, o }; }
+  function winnerOf(t) { return t.u >= TO_WIN ? "u" : t.o >= TO_WIN ? "o" : ""; }
+  function oppName(m) { return (m && (m.short || m.opponent)) || "Opponent"; }
+  function validDate(s) { return typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s); }
+  function fmtDate(s, long) {
+    if (!validDate(s)) return "";
+    const [y, mo, d] = s.split("-").map(Number);
+    return new Date(y, mo - 1, d).toLocaleDateString(undefined, long ? { weekday: "short", month: "short", day: "numeric", year: "numeric" } : { month: "short", day: "numeric" });
+  }
+  function today() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+
+  // ---------- State ----------
+  let canWrite = false, canDelete = false, online = false;
+  const pending = {}; // match id -> score writes still in flight
+
+  // ---------- Server API ----------
+  const API = {
+    pin: store.get("pin") || "",
+    async req(method, path, body) {
+      let r;
+      try {
+        r = await fetch(path, { method, headers: { "content-type": "application/json", "x-scorekeeper-pin": API.pin }, body: body ? JSON.stringify(body) : undefined });
+      } catch (e) { const err = new Error("You're offline. Check your connection and try again."); err.status = 0; throw err; }
+      let data = null; try { data = await r.json(); } catch (e) {}
+      if (!r.ok) {
+        const err = new Error((data && data.error) || "Something went wrong. Try again."); err.status = r.status;
+        if (r.status === 401) signOut("The scorekeeper passcode changed. Sign in again to keep scoring.");
+        throw err;
+      }
+      return data;
+    }
+  };
+  function setScorekeeper(on) { canWrite = canDelete = on; }
+  function signOut(msg) { API.pin = ""; try { localStorage.removeItem("pin"); } catch (e) {} setScorekeeper(false); render(); if (msg) flash(msg); }
+  let events = [];   // [{id, data}] newest date first
+  let matches = [];  // [{id, data}] oldest first
+  let gotEvents = false, gotMatches = false, loadTimer = null;
+  let selEvent = store.get("event") || null;
+  let view = ["men", "women", "results"].includes(store.get("view")) ? store.get("view") : "men";
+  const selMatch = { men: store.get("match-men"), women: store.get("match-women") };
+  const prevWinner = {};
+  const writeChains = {};
+
+  function loaded() { return gotEvents && gotMatches; }
+  function curEvent() { return events.find((e) => e.id === selEvent) || null; }
+  function matchesFor(eventId, g) { return matches.filter((m) => m.data.eventId === eventId && m.data.gender === g); }
+  function curMatch(g) {
+    const ev = curEvent(); if (!ev) return null;
+    const list = matchesFor(ev.id, g);
+    return list.find((m) => m.id === selMatch[g]) || list[0] || null;
+  }
+
+  // ---------- Header ----------
+  function renderHeader() {
+    const ev = curEvent();
+    const sel = $("meet-select");
+    sel.replaceChildren();
+    events.forEach((x) => {
+      const o = document.createElement("option");
+      o.value = x.id;
+      const d = fmtDate(x.data.date);
+      o.textContent = (d ? d + " · " : "") + (x.data.name || "Meet");
+      sel.appendChild(o);
+    });
+    sel.hidden = events.length === 0;
+    if (ev) sel.value = ev.id;
+    $("btn-new").hidden = !canWrite || !loaded();
+    $("btn-scorekeeper").hidden = canWrite || !loaded();
+    $("btn-edit").hidden = !ev || !canWrite;
+    $("meet-name").textContent = ev ? (ev.data.name || "Meet") : "Meet tracker";
+    $("meet-date-lbl").textContent = ev ? fmtDate(ev.data.date, true) : "";
+
+    ["men", "women", "results"].forEach((v) => $("tab-" + v).setAttribute("aria-selected", String(v === view)));
+    ["men", "women"].forEach((g) => {
+      const mini = $("mini-" + g);
+      const m = curMatch(g);
+      if (!ev) { mini.textContent = "–"; mini.classList.remove("final"); return; }
+      if (!m) { mini.textContent = "Bye"; mini.classList.remove("final"); return; }
+      const t = totals(m.data);
+      mini.textContent = t.u + "–" + t.o;
+      mini.classList.toggle("final", !!winnerOf(t));
+    });
+  }
+
+  // ---------- Gender view ----------
+  function renderGender(main, g) {
+    const ev = curEvent();
+    if (!ev) {
+      const box = el("div", "empty");
+      box.appendChild(el("h2", null, "No meet yet"));
+      box.appendChild(el("p", null, canWrite
+        ? "Create a meet with its date and a name, then add the matches for the men's and women's teams."
+        : "Scores will appear here as soon as the scorekeeper starts a meet."));
+      if (canWrite) { const b = el("button", "btn primary", "Create a meet"); b.type = "button"; b.onclick = () => openMeet(null); box.appendChild(b); }
+      else { const b = el("button", "btn", "I'm a scorekeeper"); b.type = "button"; b.onclick = openPin; box.appendChild(b); }
+      main.appendChild(box);
+      return;
+    }
+    const list = matchesFor(ev.id, g);
+    const cur = curMatch(g);
+
+    if (list.length || canWrite) {
+      const strip = el("div", "strip");
+      strip.setAttribute("aria-label", GL[g] + "'s matches");
+      list.forEach((m) => {
+        const t = totals(m.data);
+        const c = el("button", "chip"); c.type = "button";
+        c.setAttribute("aria-pressed", String(cur && cur.id === m.id));
+        c.append(makeLogo(oppLogo(m.data), m.data.opponent, 26), el("span", null, "vs " + oppName(m.data)), el("span", "sc", t.u + "–" + t.o));
+        c.onclick = () => { selMatch[g] = m.id; store.set("match-" + g, m.id); render(); };
+        strip.appendChild(c);
+      });
+      if (canWrite) { const a = el("button", "chip add", "+ Add match"); a.type = "button"; a.onclick = () => openMatch(g); strip.appendChild(a); }
+      main.appendChild(strip);
+    }
+
+    if (!cur) {
+      const box = el("div", "empty");
+      box.appendChild(el("h2", null, GL[g] + ": bye"));
+      box.appendChild(el("p", null, "No " + (g === "men" ? "men's" : "women's") + " matches in this meet. " + (canWrite ? "If they fence, add a match against the school they face." : "")));
+      if (canWrite) { const b = el("button", "btn primary", "Add " + (g === "men" ? "men's" : "women's") + " match"); b.type = "button"; b.onclick = () => openMatch(g); box.appendChild(b); }
+      main.appendChild(box);
+      return;
+    }
+    renderBoard(main, cur, g);
+  }
+
+  function renderBoard(main, cur, g) {
+    const m = cur.data, opp = oppName(m), t = totals(m), win = winnerOf(t);
+    const board = el("section", "board");
+    board.setAttribute("aria-label", "Total score");
+    const score = el("div", "score");
+    const wu = el("div", "who"); wu.append(makeLogo(UCSD_LOGO, "UCSD", 30), el("div", "name", "UCSD"));
+    const wo = el("div", "who"); wo.append(makeLogo(oppLogo(m), m.opponent, 30), el("div", "name", opp));
+    const su = el("div", "side u"); su.append(wu, el("div", "num", String(t.u)));
+    const so = el("div", "side o r"); so.append(wo, el("div", "num", String(t.o)));
+    score.append(su, el("div", "dash", GL[g]), so);
+    board.appendChild(score);
+
+    const race = el("div", "race");
+    const bar = el("div", "race-bar");
+    const lb = el("div"), rb = el("div");
+    const fu = el("div", "fu"); fu.style.width = Math.min(100, t.u / TO_WIN * 100) + "%";
+    const fo = el("div", "fo"); fo.style.width = Math.min(100, t.o / TO_WIN * 100) + "%";
+    lb.appendChild(fu); rb.appendChild(fo); bar.append(lb, rb);
+    const leg = el("div", "race-legend");
+    leg.append(el("span", null, win === "u" ? "Clinched" : (TO_WIN - t.u) + " to clinch"), el("span", null, (t.u + t.o) + " of " + TOTAL + " bouts"), el("span", null, win === "o" ? "Clinched" : (TO_WIN - t.o) + " to clinch"));
+    race.append(bar, leg);
+    board.appendChild(race);
+
+    let msg;
+    if (win) msg = "Final: " + (win === "u" ? "UCSD" : opp) + " wins " + Math.max(t.u, t.o) + "–" + Math.min(t.u, t.o) + ". Saved to Results.";
+    else if (t.u === 0 && t.o === 0) msg = "First team to 14 wins takes the match";
+    else if (t.u === t.o) msg = "Tied " + t.u + "–" + t.o;
+    else msg = (t.u > t.o ? "UCSD" : opp) + " leads by " + Math.abs(t.u - t.o);
+    const st = el("div", "status" + (win ? " final" : ""), msg);
+    st.setAttribute("aria-live", "polite");
+    board.appendChild(st);
+    main.appendChild(board);
+
+    const ws = el("section", "weapons" + (canWrite ? "" : " readonly"));
+    ws.setAttribute("aria-label", "Results by weapon");
+    WEAPONS.forEach(([w, label]) => {
+      const c = cell(m, w);
+      const card = el("div", "wpn");
+      const h = el("div", "wpn-h");
+      h.append(el("h2", null, label), el("span", "bouts", (c.u + c.o) + " of " + BOUTS + " bouts"));
+      card.appendChild(h);
+      const pips = el("div", "pips");
+      for (let i = 0; i < BOUTS; i++) pips.appendChild(el("span", i < c.u ? "u" : i >= BOUTS - c.o ? "o" : ""));
+      card.appendChild(pips);
+      const rows = el("div", "rows");
+      [["u", "UCSD"], ["o", opp]].forEach(([side, name]) => {
+        const s = el("div", "stepper " + side);
+        s.appendChild(el("div", "lbl", name));
+        const ctrl = el("div", "ctrl");
+        const minus = el("button", "minus", "−"); minus.type = "button";
+        minus.setAttribute("aria-label", "Remove a " + label + " win for " + name);
+        minus.disabled = c[side] <= 0;
+        minus.onclick = () => change(cur.id, w, side, -1);
+        const val = el("div", "val", String(c[side]));
+        const plus = el("button", "plus", "+"); plus.type = "button";
+        plus.setAttribute("aria-label", "Add a " + label + " win for " + name);
+        plus.disabled = c.u + c.o >= BOUTS;
+        plus.onclick = () => change(cur.id, w, side, +1);
+        ctrl.append(minus, val, plus);
+        s.appendChild(ctrl);
+        rows.appendChild(s);
+      });
+      card.appendChild(rows);
+      ws.appendChild(card);
+    });
+    main.appendChild(ws);
+
+    const foot = el("div", "foot");
+    foot.appendChild(el("span", null, canWrite ? "Tap + after each bout. Updates are live for everyone." : "Live scores. They update on their own."));
+    if (canWrite) { const so = el("button", "linkbtn", "Sign out"); so.type = "button"; so.onclick = () => signOut(); foot.appendChild(so); }
+    if (canDelete) {
+      const d = el("button", "linkbtn", "Remove this match"); d.type = "button";
+      d.onclick = () => confirmAction("Remove this match?", "UCSD vs " + (m.opponent || "Opponent") + " (" + GL[g] + ") and its scores will be removed for everyone.", "Remove match", async () => {
+        await API.req("DELETE", "/api/matches/" + cur.id);
+      });
+      foot.appendChild(d);
+    }
+    main.appendChild(foot);
+  }
+
+  // ---------- Results view ----------
+  function renderResults(main) {
+    if (!events.length) {
+      const box = el("div", "empty");
+      box.appendChild(el("h2", null, "No results yet"));
+      box.appendChild(el("p", null, "Every meet you track is listed here by date, with each men's and women's match result."));
+      main.appendChild(box);
+      return;
+    }
+    const rec = { men: { w: 0, l: 0, p: 0 }, women: { w: 0, l: 0, p: 0 } };
+    const eventIds = new Set(events.map((e) => e.id));
+    matches.forEach((m) => {
+      if (!eventIds.has(m.data.eventId) || !rec[m.data.gender]) return;
+      const w = winnerOf(totals(m.data));
+      rec[m.data.gender][w === "u" ? "w" : w === "o" ? "l" : "p"]++;
+    });
+    const season = el("div", "season");
+    ["men", "women"].forEach((g) => {
+      const r = el("div", "rec");
+      r.append(el("div", "k", GL[g] + " record"), el("div", "v", rec[g].w + "–" + rec[g].l), el("div", "s", rec[g].p ? rec[g].p + " in progress" : "Wins–losses, all meets"));
+      season.appendChild(r);
+    });
+    main.appendChild(season);
+
+    events.forEach((ev) => {
+      const card = el("section", "mcard");
+      const h = el("div", "mcard-h");
+      h.append(el("span", "d", fmtDate(ev.data.date, true) || "No date"), el("h2", null, ev.data.name || "Meet"));
+      card.appendChild(h);
+      ["men", "women"].forEach((g) => {
+        const sec = el("div", "gsec");
+        sec.appendChild(el("div", "gl", GL[g]));
+        const list = matchesFor(ev.id, g);
+        if (!list.length) sec.appendChild(el("div", "bye", "Bye"));
+        list.forEach((m) => {
+          const t = totals(m.data), w = winnerOf(t);
+          const row = el("button", "rrow"); row.type = "button";
+          row.append(
+            makeLogo(oppLogo(m.data), m.data.opponent, 30),
+            el("span", "op", "vs " + (m.data.opponent || "Opponent")),
+            el("span", "pill " + (w === "u" ? "w" : w === "o" ? "l" : "p"), w === "u" ? "Win" : w === "o" ? "Loss" : "Live"),
+            el("span", "fs", t.u + "–" + t.o)
+          );
+          row.setAttribute("aria-label", GL[g] + " vs " + (m.data.opponent || "Opponent") + ", " + (w === "u" ? "won " : w === "o" ? "lost " : "in progress ") + t.u + " to " + t.o);
+          row.onclick = () => {
+            selEvent = ev.id; store.set("event", ev.id);
+            selMatch[g] = m.id; store.set("match-" + g, m.id);
+            setView(g);
+          };
+          sec.appendChild(row);
+        });
+        card.appendChild(sec);
+      });
+      main.appendChild(card);
+    });
+  }
+
+  function render() {
+    renderHeader();
+    const main = $("main");
+    main.replaceChildren();
+    if (loaded() && !online) setOnline(false);
+    if (!loaded()) { main.appendChild(el("p", "note", "Loading live scores…")); return; }
+    if (view === "results") renderResults(main); else renderGender(main, view);
+  }
+  function setView(v) { view = v; store.set("view", v); render(); window.scrollTo(0, 0); }
+
+  // ---------- Clinch alert ----------
+  function checkClinches(announce) {
+    matches.forEach((x) => {
+      const w = winnerOf(totals(x.data));
+      if (announce && x.id in prevWinner && !prevWinner[x.id] && w && x.data.eventId === selEvent) showAlert(x.data, w);
+      prevWinner[x.id] = w;
+    });
+  }
+  function showAlert(m, w) {
+    const t = totals(m), opp = oppName(m), g = GL[m.gender] || "";
+    $("alert-eyebrow").textContent = g + " · Final";
+    const lu = makeLogo(UCSD_LOGO, "UCSD", 64), lo = makeLogo(oppLogo(m), m.opponent, 64);
+    lu.classList.add(w === "u" ? "win" : "lose"); lo.classList.add(w === "o" ? "win" : "lose");
+    $("alert-logos").replaceChildren(lu, lo);
+    $("alert-title").textContent = (w === "u" ? "UCSD" : opp) + " wins!";
+    $("alert-score").textContent = w === "u" ? t.u + "–" + t.o : t.o + "–" + t.u;
+    $("alert-sub").textContent = (w === "u" ? "UCSD" : opp) + " reached 14 bouts against " + (w === "u" ? opp : "UCSD") + ". The result is saved to Results.";
+    $("alert").hidden = false;
+    $("alert-ok").focus();
+    playResult(w === "u");
+  }
+  $("alert-ok").onclick = () => { $("alert").hidden = true; };
+
+  // ---------- Sounds ----------
+  // Browsers only allow sound after the viewer interacts, so unlock one shared audio context on the first tap.
+  let actx = null;
+  function audio() {
+    if (!actx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; try { actx = new AC(); } catch (e) { return null; } }
+    if (actx.state === "suspended") actx.resume().catch(() => {});
+    return actx;
+  }
+  ["pointerdown", "keydown"].forEach((t) => document.addEventListener(t, () => { audio(); }, { passive: true }));
+  function tone(ctx, freq, start, dur, type, vol, slideTo) {
+    const o = ctx.createOscillator(), g = ctx.createGain(), t0 = ctx.currentTime + start;
+    o.type = type; o.frequency.setValueAtTime(freq, t0);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
+    g.gain.setValueAtTime(vol, t0 + Math.max(0.03, dur - 0.08));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g).connect(ctx.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+  function playResult(ucsdWon) {
+    try { navigator.vibrate && navigator.vibrate(ucsdWon ? [60, 60, 120] : [200]); } catch (e) {}
+    try {
+      const ctx = audio(); if (!ctx) return;
+      if (ucsdWon) {
+        // Gentle rising chime: E5, G5, C6 in soft sine tones
+        tone(ctx, 659, 0.00, 0.22, "sine", 0.05);
+        tone(ctx, 784, 0.16, 0.22, "sine", 0.05);
+        tone(ctx, 1047, 0.32, 0.5, "sine", 0.05);
+      } else {
+        // Soft two-note fall: A4 down to E4
+        tone(ctx, 440, 0.00, 0.3, "sine", 0.05);
+        tone(ctx, 330, 0.26, 0.55, "sine", 0.05);
+      }
+    } catch (e) {}
+  }
+
+  // ---------- Score writes ----------
+  function change(id, w, side, delta) {
+    const x = matches.find((m) => m.id === id);
+    if (!x || !canWrite) return;
+    const c = cell(x.data, w);
+    const next = c[side] + delta;
+    if (next < 0 || (delta > 0 && c.u + c.o >= BOUTS)) return;
+    const data = JSON.parse(JSON.stringify(x.data));
+    data[w] = { u: c.u, o: c.o, [side]: next };
+    x.data = data;
+    checkClinches(true);
+    render();
+    pending[id] = (pending[id] || 0) + 1;
+    writeChains[id] = (writeChains[id] || Promise.resolve())
+      .then(() => API.req("PATCH", "/api/matches/" + id, { weapon: w, side, value: next }))
+      .then((doc) => { if (--pending[id] === 0 && doc) { upsert("match", doc); checkClinches(true); after(); } })
+      .catch((e) => {
+        pending[id]--;
+        if (e.status !== 401) flash("That score didn't save. " + e.message);
+        resync();
+      });
+  }
+  function flash(text) { const n = el("p", "note warn", text); $("main").prepend(n); setTimeout(() => n.remove(), 5000); }
+
+  // ---------- Meet sheet ----------
+  let editingEvent = null;
+  function openMeet(ev) {
+    editingEvent = ev;
+    $("meet-sheet-title").textContent = ev ? "Edit meet" : "New meet";
+    $("meet-save").textContent = ev ? "Save" : "Create meet";
+    $("meet-name-in").value = ev ? (ev.data.name || "") : "";
+    $("meet-date-in").value = ev && validDate(ev.data.date) ? ev.data.date : today();
+    $("meet-delete").hidden = !(ev && canDelete);
+    $("meet-err").hidden = true;
+    $("meet-sheet").hidden = false;
+    $("meet-name-in").focus();
+  }
+  $("btn-new").onclick = () => openMeet(null);
+  $("btn-edit").onclick = () => { const ev = curEvent(); if (ev) openMeet(ev); };
+  $("meet-cancel").onclick = () => { $("meet-sheet").hidden = true; };
+  $("meet-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!canWrite) return;
+    const name = $("meet-name-in").value.trim().slice(0, 60);
+    const date = $("meet-date-in").value;
+    const err = $("meet-err");
+    if (!name) { err.textContent = "Type a name for the meet."; err.hidden = false; return; }
+    if (!validDate(date)) { err.textContent = "Pick the meet's date."; err.hidden = false; return; }
+    const btn = $("meet-save"); btn.disabled = true;
+    try {
+      if (editingEvent) {
+        upsert("event", await API.req("PATCH", "/api/events/" + editingEvent.id, { name, date }));
+      } else {
+        const doc = await API.req("POST", "/api/events", { name, date });
+        upsert("event", doc);
+        selEvent = doc.id; store.set("event", doc.id);
+        if (view === "results") view = "men";
+      }
+      $("meet-sheet").hidden = true;
+      render();
+    } catch (x) {
+      err.textContent = "The meet didn't save. " + x.message;
+      err.hidden = false;
+    } finally { btn.disabled = false; }
+  });
+  $("meet-delete").onclick = () => {
+    const ev = editingEvent; if (!ev) return;
+    $("meet-sheet").hidden = true;
+    const n = matches.filter((m) => m.data.eventId === ev.id).length;
+    confirmAction("Delete this meet?", (ev.data.name || "This meet") + " and its " + n + " match" + (n === 1 ? "" : "es") + " will be removed from Results for everyone.", "Delete meet", async () => {
+      await API.req("DELETE", "/api/events/" + ev.id);
+      if (selEvent === ev.id) selEvent = null;
+    });
+  };
+
+  // ---------- Match sheet ----------
+  let pick = null, matchGender = "men";
+  function setMatchGender(g) { matchGender = g; ["men", "women"].forEach((k) => $("g-" + k).setAttribute("aria-pressed", String(k === g))); }
+  $("g-men").onclick = () => setMatchGender("men");
+  $("g-women").onclick = () => setMatchGender("women");
+  function renderGrid() {
+    const q = $("opp-search").value.trim().toLowerCase();
+    const grid = $("school-grid");
+    grid.replaceChildren();
+    const add = (key, label, logoNode) => {
+      const b = el("button", "school"); b.type = "button"; b.setAttribute("role", "option");
+      b.setAttribute("aria-selected", String(pick === key));
+      b.append(logoNode, el("span", null, label));
+      b.onclick = () => { pick = key; syncShort(); renderGrid(); if (key === "other") $("opp-other").focus(); };
+      grid.appendChild(b);
+    };
+    SCHOOLS.forEach(([name, short, file], i) => {
+      if (q && !(name + " " + short).toLowerCase().includes(q)) return;
+      add(i, name, makeLogo(file, name, 48));
+    });
+    const plus = el("span", "logo badge", "+"); plus.style.setProperty("--s", "48px");
+    add("other", "Other school", plus);
+  }
+  function syncShort() {
+    const other = pick === "other";
+    $("opp-other-wrap").hidden = !other;
+    $("opp-short").value = other ? ($("opp-other").value || "").trim().slice(0, 12) : pick == null ? "" : SCHOOLS[pick][1];
+  }
+  $("opp-search").oninput = renderGrid;
+  $("opp-other").oninput = syncShort;
+  function openMatch(g) {
+    pick = null; setMatchGender(g || "men");
+    $("opp-search").value = ""; $("opp-other").value = "";
+    syncShort(); renderGrid();
+    $("match-err").hidden = true;
+    $("match-sheet").hidden = false;
+    $("opp-search").focus();
+  }
+  $("match-cancel").onclick = () => { $("match-sheet").hidden = true; };
+  $("match-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const ev = curEvent();
+    if (!canWrite || !ev) return;
+    const err = $("match-err");
+    if (pick == null) { err.textContent = "Tap the school UCSD is fencing."; err.hidden = false; return; }
+    const other = pick === "other";
+    const opponent = (other ? $("opp-other").value : SCHOOLS[pick][0]).trim().slice(0, 40);
+    if (!opponent) { err.textContent = "Type the school's name."; err.hidden = false; return; }
+    const short = ($("opp-short").value.trim() || opponent).slice(0, 12);
+    const logo = other ? null : SCHOOLS[pick][2];
+    const btn = $("match-save"); btn.disabled = true;
+    try {
+      const doc = await API.req("POST", "/api/matches", { eventId: ev.id, gender: matchGender, opponent, short, logo });
+      upsert("match", doc);
+      selMatch[matchGender] = doc.id; store.set("match-" + matchGender, doc.id);
+      $("match-sheet").hidden = true;
+      setView(matchGender);
+    } catch (x) {
+      err.textContent = "The match didn't save. " + x.message;
+      err.hidden = false;
+    } finally { btn.disabled = false; }
+  });
+
+  // ---------- Confirm ----------
+  let confirmFn = null;
+  function confirmAction(title, text, okLabel, fn) {
+    $("confirm-title").textContent = title; $("confirm-text").textContent = text; $("confirm-ok").textContent = okLabel;
+    confirmFn = fn; $("confirm-sheet").hidden = false;
+  }
+  $("confirm-cancel").onclick = () => { $("confirm-sheet").hidden = true; confirmFn = null; };
+  $("confirm-ok").onclick = async () => {
+    const fn = confirmFn; confirmFn = null; $("confirm-sheet").hidden = true;
+    if (!fn) return;
+    try { await fn(); } catch (e) { if (e.status !== 401) flash("That wasn't deleted. " + e.message); }
+    render();
+  };
+
+  // ---------- Tabs & picker ----------
+  document.querySelectorAll(".tab").forEach((b) => b.onclick = () => setView(b.dataset.v));
+  $("meet-select").onchange = (e) => { selEvent = e.target.value; store.set("event", selEvent); if (view === "results") view = "men"; render(); };
+
+  // ---------- Scorekeeper sign-in ----------
+  function openPin() { $("pin-in").value = ""; $("pin-err").hidden = true; $("pin-sheet").hidden = false; $("pin-in").focus(); }
+  $("btn-scorekeeper").onclick = openPin;
+  $("pin-cancel").onclick = () => { $("pin-sheet").hidden = true; };
+  $("pin-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const pin = $("pin-in").value;
+    const err = $("pin-err");
+    if (!pin) { err.textContent = "Type the passcode."; err.hidden = false; return; }
+    const btn = $("pin-save"); btn.disabled = true;
+    const before = API.pin; API.pin = pin;
+    try {
+      await API.req("POST", "/api/login");
+      store.set("pin", pin);
+      setScorekeeper(true);
+      $("pin-sheet").hidden = true;
+      render();
+    } catch (x) {
+      API.pin = before;
+      err.textContent = x.message; err.hidden = false;
+    } finally { btn.disabled = false; }
+  });
+
+  // ---------- Live data ----------
+  function sortAll() {
+    events.sort((a, b) => (b.data.date || "").localeCompare(a.data.date || "") || (b.data.createdAt || 0) - (a.data.createdAt || 0));
+    matches.sort((a, b) => (a.data.createdAt || 0) - (b.data.createdAt || 0));
+  }
+  function upsert(kind, doc) {
+    if (!doc || !doc.id) return;
+    const list = kind === "event" ? events : matches;
+    const i = list.findIndex((x) => x.id === doc.id);
+    if (i >= 0) list[i] = { id: doc.id, data: doc }; else list.push({ id: doc.id, data: doc });
+    sortAll();
+  }
+  function remove(kind, id) {
+    if (kind === "event") events = events.filter((x) => x.id !== id);
+    else matches = matches.filter((x) => x.id !== id);
+  }
+  function after() {
+    if (!curEvent()) selEvent = events.length ? events[0].id : null;
+    render();
+  }
+  let firstSnapshot = true;
+  function onMessage(msg) {
+    if (msg.type === "snapshot") {
+      events = (msg.events || []).map((d) => ({ id: d.id, data: d }));
+      matches = (msg.matches || []).map((d) => {
+        // keep this phone's own unsaved taps instead of the older server copy
+        const mine = pending[d.id] ? matches.find((x) => x.id === d.id) : null;
+        return mine || { id: d.id, data: d };
+      });
+      sortAll();
+      gotEvents = gotMatches = true;
+    } else if (msg.type === "upsert") {
+      if (msg.kind === "match" && pending[msg.doc && msg.doc.id]) return; // our own write echo; the reply updates it
+      upsert(msg.kind, msg.doc);
+    } else if (msg.type === "delete") {
+      remove(msg.kind, msg.id);
+    } else return;
+    checkClinches(!firstSnapshot);
+    firstSnapshot = false;
+    after();
+  }
+
+  let ws = null, retry = 0, pingTimer = null, retryTimer = null;
+  function setOnline(on) {
+    online = on;
+    let bar = $("conn");
+    if (on || !loaded()) { if (bar) bar.remove(); return; }
+    if (!bar) { bar = el("div", "conn", "Reconnecting to live scores…"); bar.id = "conn"; bar.setAttribute("role", "status"); }
+    if (!bar.isConnected) $("main").prepend(bar);
+  }
+  function connect() {
+    clearTimeout(retryTimer);
+    if (ws && (ws.readyState === 0 || ws.readyState === 1)) return;
+    try { ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/api/live"); }
+    catch (e) { scheduleRetry(); return; }
+    ws.onopen = () => {
+      retry = 0; setOnline(true);
+      clearInterval(pingTimer);
+      pingTimer = setInterval(() => { try { ws.send("ping"); } catch (e) {} }, 25000);
+    };
+    ws.onmessage = (ev) => { if (ev.data === "pong") return; try { onMessage(JSON.parse(ev.data)); } catch (e) {} };
+    ws.onclose = () => { clearInterval(pingTimer); setOnline(false); scheduleRetry(); };
+    ws.onerror = () => { try { ws.close(); } catch (e) {} };
+  }
+  function scheduleRetry() {
+    clearTimeout(retryTimer);
+    retry = Math.min(retry + 1, 6);
+    retryTimer = setTimeout(connect, Math.min(15000, 500 * 2 ** retry) + Math.random() * 500);
+  }
+  function resync() { if (ws && ws.readyState === 1) ws.close(); else connect(); } // a fresh connection sends a full snapshot
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") connect(); });
+  window.addEventListener("online", connect);
+
+  // ---------- Boot ----------
+  setScorekeeper(!!API.pin);
+  render();
+  loadTimer = setTimeout(() => { if (!loaded()) $("main").replaceChildren(el("p", "note warn", "Live scores can't be reached yet. They'll appear when the connection comes back.")); }, 10000);
+  connect();
+})();
+</script>
+</body>
+</html>
