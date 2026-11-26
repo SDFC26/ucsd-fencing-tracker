@@ -8,6 +8,8 @@ A live scoreboard for UCSD NCAA fencing dual meets, built to use on a phone.
 - **Seasons:** meets are grouped by NCAA season, July through June (a meet in Nov 2026 or Mar 2027 is in **2026–27**). The season picker filters the meet list and Results.
 - **Results** lists every meet in the season by date, with each match's result and the season record for men and women.
 
+**Live at https://tritonfencing.live** (also https://ucsd-fencing-tracker.jic-4c9.workers.dev).
+
 Anyone with the link can watch. Changing anything needs the **scorekeeper passcode**.
 
 ## How it's built
