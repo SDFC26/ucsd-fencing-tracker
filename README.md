@@ -5,7 +5,8 @@ A live scoreboard for UCSD NCAA fencing dual meets, built to use on a phone.
 - **Meets** have a date and a name. Each meet holds **matches** against schools, separately for **men** and **women**; a team with no match in a meet shows as a **bye**.
 - Scorekeepers tap **+ / −** for Saber, Foil and Épée. Every phone with the page open updates instantly.
 - When a team reaches **14 wins**, every phone shows a win/loss alert with a short sound.
-- **Results** lists every meet by date, with each match's result and the season record for men and women.
+- **Seasons:** meets are grouped by NCAA season, July through June (a meet in Nov 2026 or Mar 2027 is in **2026–27**). The season picker filters the meet list and Results.
+- **Results** lists every meet in the season by date, with each match's result and the season record for men and women.
 
 Anyone with the link can watch. Changing anything needs the **scorekeeper passcode**.
 

@@ -65,8 +65,11 @@ header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; backg
 .toprow { display: flex; align-items: center; gap: 10px; }
 .brand { display: flex; align-items: center; gap: 8px; font-family: var(--display); font-weight: 700; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
 .meetpick { flex: 1; min-width: 0; display: flex; gap: 8px; justify-content: flex-end; }
-.meetpick select { min-width: 0; max-width: 100%; flex: 0 1 auto; background: rgba(255,255,255,.1); color: var(--ink-on-navy); border: 1px solid rgba(255,255,255,.25); border-radius: 8px; padding: 6px 8px; font: 500 13px var(--body); }
-.meetpick select option { color: #14213a; background: #fff; }
+.pickers { display: flex; gap: 8px; min-width: 0; }
+.pickers select { flex: 0 0 auto; }
+.pickers #meet-select { flex: 1 1 auto; }
+.meetpick select, .pickers select { min-width: 0; max-width: 100%; background: rgba(255,255,255,.1); color: var(--ink-on-navy); border: 1px solid rgba(255,255,255,.25); border-radius: 8px; padding: 6px 8px; font: 500 13px var(--body); }
+.pickers select option, .meetpick select option { color: #14213a; background: #fff; }
 .btn-ghost { background: transparent; color: var(--ink-on-navy); border: 1px solid rgba(255,255,255,.35); border-radius: 8px; padding: 6px 12px; font: 600 13px var(--body); white-space: nowrap; }
 .conn { font-size: 12px; text-align: center; padding: 6px 10px; border-radius: 8px; background: var(--gold-soft); color: var(--fg); }
 .btn-new { background: var(--gold); color: #1b1404; border: 0; border-radius: 8px; padding: 6px 12px; font: 700 13px var(--body); white-space: nowrap; }
@@ -204,10 +207,13 @@ main { padding-block: 16px 40px; display: flex; flex-direction: column; gap: 14p
     <div class="toprow">
       <div class="brand" id="brand"><img src="/brand/icon-192.png" alt="" width="30" height="30" style="border-radius:7px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.18)">UCSD Fencing</div>
       <div class="meetpick">
-        <select id="meet-select" aria-label="Choose a meet" hidden></select>
         <button class="btn-new" id="btn-new" type="button" hidden>New meet</button>
         <button class="btn-ghost" id="btn-scorekeeper" type="button" hidden>Scorekeeper</button>
       </div>
+    </div>
+    <div class="pickers">
+      <select id="season-select" aria-label="Choose a season"></select>
+      <select id="meet-select" aria-label="Choose a meet" hidden></select>
     </div>
     <div class="meet-title">
       <h1 id="meet-name">Meet tracker</h1>
@@ -417,8 +423,22 @@ main { padding-block: 16px 40px; display: flex; flex-direction: column; gap: 14p
   const prevWinner = {};
   const writeChains = {};
 
+  // NCAA seasons run fall to spring: a meet from July 2026 to June 2027 is in the 2026–27 season.
+  function seasonOf(date) { if (!validDate(date)) return null; const y = +date.slice(0, 4), m = +date.slice(5, 7); return m >= 7 ? y : y - 1; }
+  function seasonLabel(y) { return y + "–" + String((y + 1) % 100).padStart(2, "0"); }
+  const thisSeason = seasonOf(today());
+  let selSeason = parseInt(store.get("season"), 10) || thisSeason;
+  function seasonList() {
+    const set = new Set([thisSeason]);
+    events.forEach((e) => { const y = seasonOf(e.data.date); if (y) set.add(y); });
+    if (selSeason) set.add(selSeason);
+    return Array.from(set).sort((a, b) => b - a);
+  }
+  function seasonEvents() { return events.filter((e) => seasonOf(e.data.date) === selSeason); }
+  function setSeason(y) { selSeason = y; store.set("season", String(y)); }
+
   function loaded() { return gotEvents && gotMatches; }
-  function curEvent() { return events.find((e) => e.id === selEvent) || null; }
+  function curEvent() { return seasonEvents().find((e) => e.id === selEvent) || null; }
   function matchesFor(eventId, g) { return matches.filter((m) => m.data.eventId === eventId && m.data.gender === g); }
   function curMatch(g) {
     const ev = curEvent(); if (!ev) return null;
@@ -429,16 +449,25 @@ main { padding-block: 16px 40px; display: flex; flex-direction: column; gap: 14p
   // ---------- Header ----------
   function renderHeader() {
     const ev = curEvent();
+    const ss = $("season-select");
+    ss.replaceChildren();
+    seasonList().forEach((y) => {
+      const o = document.createElement("option");
+      o.value = String(y); o.textContent = seasonLabel(y) + " season";
+      ss.appendChild(o);
+    });
+    ss.value = String(selSeason);
+    const inSeason = seasonEvents();
     const sel = $("meet-select");
     sel.replaceChildren();
-    events.forEach((x) => {
+    inSeason.forEach((x) => {
       const o = document.createElement("option");
       o.value = x.id;
       const d = fmtDate(x.data.date);
       o.textContent = (d ? d + " · " : "") + (x.data.name || "Meet");
       sel.appendChild(o);
     });
-    sel.hidden = events.length === 0;
+    sel.hidden = inSeason.length === 0;
     if (ev) sel.value = ev.id;
     $("btn-new").hidden = !canWrite || !loaded();
     $("btn-scorekeeper").hidden = canWrite || !loaded();
@@ -463,10 +492,10 @@ main { padding-block: 16px 40px; display: flex; flex-direction: column; gap: 14p
     const ev = curEvent();
     if (!ev) {
       const box = el("div", "empty");
-      box.appendChild(el("h2", null, "No meet yet"));
+      box.appendChild(el("h2", null, events.length ? "No meets in " + seasonLabel(selSeason) : "No meet yet"));
       box.appendChild(el("p", null, canWrite
         ? "Create a meet with its date and a name, then add the matches for the men's and women's teams."
-        : "Scores will appear here as soon as the scorekeeper starts a meet."));
+        : "Scores will appear here as soon as the scorekeeper starts a meet. Pick another season above to see earlier results."));
       if (canWrite) { const b = el("button", "btn primary", "Create a meet"); b.type = "button"; b.onclick = () => openMeet(null); box.appendChild(b); }
       else { const b = el("button", "btn", "I'm a scorekeeper"); b.type = "button"; b.onclick = openPin; box.appendChild(b); }
       main.appendChild(box);
@@ -583,10 +612,11 @@ main { padding-block: 16px 40px; display: flex; flex-direction: column; gap: 14p
 
   // ---------- Results view ----------
   function renderResults(main) {
+    const events = seasonEvents();
     if (!events.length) {
       const box = el("div", "empty");
-      box.appendChild(el("h2", null, "No results yet"));
-      box.appendChild(el("p", null, "Every meet you track is listed here by date, with each men's and women's match result."));
+      box.appendChild(el("h2", null, "No results in " + seasonLabel(selSeason)));
+      box.appendChild(el("p", null, "Every meet in this season is listed here by date, with each men's and women's match result. Pick another season above to see earlier results."));
       main.appendChild(box);
       return;
     }
@@ -600,7 +630,7 @@ main { padding-block: 16px 40px; display: flex; flex-direction: column; gap: 14p
     const season = el("div", "season");
     ["men", "women"].forEach((g) => {
       const r = el("div", "rec");
-      r.append(el("div", "k", GL[g] + " record"), el("div", "v", rec[g].w + "–" + rec[g].l), el("div", "s", rec[g].p ? rec[g].p + " in progress" : "Wins–losses, all meets"));
+      r.append(el("div", "k", GL[g] + " record"), el("div", "v", rec[g].w + "–" + rec[g].l), el("div", "s", seasonLabel(selSeason) + " season" + (rec[g].p ? " · " + rec[g].p + " in progress" : "")));
       season.appendChild(r);
     });
     main.appendChild(season);
@@ -759,10 +789,12 @@ main { padding-block: 16px 40px; display: flex; flex-direction: column; gap: 14p
     try {
       if (editingEvent) {
         upsert("event", await API.req("PATCH", "/api/events/" + editingEvent.id, { name, date }));
+        setSeason(seasonOf(date));
       } else {
         const doc = await API.req("POST", "/api/events", { name, date });
         upsert("event", doc);
         selEvent = doc.id; store.set("event", doc.id);
+        setSeason(seasonOf(date));
         if (view === "results") view = "men";
       }
       $("meet-sheet").hidden = true;
@@ -861,6 +893,12 @@ main { padding-block: 16px 40px; display: flex; flex-direction: column; gap: 14p
 
   // ---------- Tabs & picker ----------
   document.querySelectorAll(".tab").forEach((b) => b.onclick = () => setView(b.dataset.v));
+  $("season-select").onchange = (e) => {
+    setSeason(parseInt(e.target.value, 10));
+    const first = seasonEvents()[0];
+    selEvent = first ? first.id : null;
+    render();
+  };
   $("meet-select").onchange = (e) => { selEvent = e.target.value; store.set("event", selEvent); if (view === "results") view = "men"; render(); };
 
   // ---------- Scorekeeper sign-in ----------
@@ -903,7 +941,7 @@ main { padding-block: 16px 40px; display: flex; flex-direction: column; gap: 14p
     else matches = matches.filter((x) => x.id !== id);
   }
   function after() {
-    if (!curEvent()) selEvent = events.length ? events[0].id : null;
+    if (!curEvent()) { const list = seasonEvents(); selEvent = list.length ? list[0].id : null; }
     render();
   }
   let firstSnapshot = true;
