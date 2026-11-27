@@ -76,6 +76,10 @@ header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; backg
 .meetpick select, .pickers select { min-width: 0; max-width: 100%; background: rgba(255,255,255,.1); color: var(--ink-on-navy); border: 1px solid rgba(255,255,255,.25); border-radius: 8px; padding: 6px 8px; font: 500 13px var(--body); }
 .pickers select option, .meetpick select option { color: #14213a; background: #fff; }
 .btn-ghost { background: transparent; color: var(--ink-on-navy); border: 1px solid rgba(255,255,255,.35); border-radius: 8px; padding: 6px 12px; font: 600 13px var(--body); white-space: nowrap; }
+.skbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 0; padding: 7px max(16px, env(safe-area-inset-right, 0px)) 7px max(16px, env(safe-area-inset-left, 0px)); background: var(--gold); color: #1b1404; font-size: 13px; font-weight: 600; }
+.skbar span { min-width: 0; }
+.skbar button { flex: none; background: #1b1404; color: #fff; border: 0; border-radius: 999px; padding: 6px 14px; font: 700 13px var(--body); }
+.note.ok { color: var(--win); }
 .conn { font-size: 12px; text-align: center; padding: 6px 10px; border-radius: 8px; background: var(--gold-soft); color: var(--fg); }
 .btn-new { background: var(--gold); color: #1b1404; border: 0; border-radius: 8px; padding: 6px 12px; font: 700 13px var(--body); white-space: nowrap; }
 .meet-title { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; row-gap: 2px; min-width: 0; }
@@ -229,6 +233,10 @@ main { padding-block: 16px 40px; display: flex; flex-direction: column; gap: 14p
       <button class="tab" role="tab" id="tab-men" data-v="men" aria-selected="true" type="button">Men <span class="mini" id="mini-men">–</span></button>
       <button class="tab" role="tab" id="tab-women" data-v="women" aria-selected="false" type="button">Women <span class="mini" id="mini-women">–</span></button>
       <button class="tab" role="tab" id="tab-results" data-v="results" aria-selected="false" type="button">Results</button>
+    </div>
+    <div class="skbar" id="skbar" role="status" hidden>
+      <span>Scorekeeper mode: this phone can change scores.</span>
+      <button type="button" id="btn-exit-sk">Exit</button>
     </div>
   </div>
 </header>
@@ -409,6 +417,7 @@ main { padding-block: 16px 40px; display: flex; flex-direction: column; gap: 14p
         r = await fetch(path, { method, headers: { "content-type": "application/json", "x-scorekeeper-pin": API.pin }, body: body ? JSON.stringify(body) : undefined });
       } catch (e) { const err = new Error("You're offline. Check your connection and try again."); err.status = 0; throw err; }
       let data = null; try { data = await r.json(); } catch (e) {}
+      if (r.ok && method !== "GET") touchSk();
       if (!r.ok) {
         const err = new Error((data && data.error) || "Something went wrong. Try again."); err.status = r.status;
         if (r.status === 401) signOut("The scorekeeper passcode changed. Sign in again to keep scoring.");
@@ -417,8 +426,13 @@ main { padding-block: 16px 40px; display: flex; flex-direction: column; gap: 14p
       return data;
     }
   };
+  // Scorekeeper mode ends by itself after this long without any change from this phone.
+  const SK_IDLE_MS = 3 * 60 * 60 * 1000;
+  function touchSk() { store.set("sk-last", String(Date.now())); }
+  function skExpired() { const t = parseInt(store.get("sk-last"), 10); return !t || Date.now() - t > SK_IDLE_MS; }
   function setScorekeeper(on) { canWrite = canDelete = on; }
-  function signOut(msg) { API.pin = ""; try { localStorage.removeItem("pin"); } catch (e) {} setScorekeeper(false); render(); if (msg) flash(msg); }
+  function signOut(msg, ok) { API.pin = ""; try { localStorage.removeItem("pin"); localStorage.removeItem("sk-last"); } catch (e) {} setScorekeeper(false); render(); if (msg) flash(msg, ok); }
+  function checkSkIdle() { if (canWrite && skExpired()) signOut("Scorekeeper mode ended after 3 hours without changes. Tap Scorekeeper to sign in again.", true); }
   let events = [];   // [{id, data}] newest date first
   let matches = [];  // [{id, data}] oldest first
   let gotEvents = false, gotMatches = false, loadTimer = null;
@@ -476,6 +490,7 @@ main { padding-block: 16px 40px; display: flex; flex-direction: column; gap: 14p
     if (ev) sel.value = ev.id;
     $("btn-new").hidden = !canWrite || !loaded();
     $("btn-scorekeeper").hidden = canWrite || !loaded();
+    $("skbar").hidden = !canWrite;
     $("btn-edit").hidden = !ev || !canWrite;
     $("meet-name").textContent = ev ? (ev.data.name || "Meet") : "Meet tracker";
     $("meet-date-lbl").textContent = ev ? fmtDate(ev.data.date, true) : "";
@@ -604,7 +619,6 @@ main { padding-block: 16px 40px; display: flex; flex-direction: column; gap: 14p
 
     const foot = el("div", "foot");
     foot.appendChild(el("span", null, canWrite ? "Tap + after each bout. Updates are live for everyone." : "Live scores. They update on their own."));
-    if (canWrite) { const so = el("button", "linkbtn", "Sign out"); so.type = "button"; so.onclick = () => signOut(); foot.appendChild(so); }
     if (canDelete) {
       const d = el("button", "linkbtn", "Remove this match"); d.type = "button";
       d.onclick = () => confirmAction("Remove this match?", "UCSD vs " + (m.opponent || "Opponent") + " (" + GL[g] + ") and its scores will be removed for everyone.", "Remove match", async () => {
@@ -764,7 +778,7 @@ main { padding-block: 16px 40px; display: flex; flex-direction: column; gap: 14p
         resync();
       });
   }
-  function flash(text) { const n = el("p", "note warn", text); $("main").prepend(n); setTimeout(() => n.remove(), 5000); }
+  function flash(text, ok) { const n = el("p", "note " + (ok ? "ok" : "warn"), text); $("main").prepend(n); setTimeout(() => n.remove(), 5000); }
 
   // ---------- Meet sheet ----------
   let editingEvent = null;
@@ -920,6 +934,7 @@ main { padding-block: 16px 40px; display: flex; flex-direction: column; gap: 14p
     try {
       await API.req("POST", "/api/login");
       store.set("pin", pin);
+      touchSk();
       setScorekeeper(true);
       $("pin-sheet").hidden = true;
       render();
@@ -1004,6 +1019,11 @@ main { padding-block: 16px 40px; display: flex; flex-direction: column; gap: 14p
 
   // ---------- Boot ----------
   setScorekeeper(!!API.pin);
+  if (canWrite && !store.get("sk-last")) touchSk(); // phones signed in before this feature start their 3 hours now
+  if (canWrite && skExpired()) { API.pin = ""; try { localStorage.removeItem("pin"); } catch (e) {} setScorekeeper(false); }
+  $("btn-exit-sk").onclick = () => signOut("You left scorekeeper mode. Scores can't be changed from this phone until someone signs in again.", true);
+  setInterval(checkSkIdle, 60 * 1000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkSkIdle(); });
   render();
   loadTimer = setTimeout(() => { if (!loaded()) $("main").replaceChildren(el("p", "note warn", "Live scores can't be reached yet. They'll appear when the connection comes back.")); }, 10000);
   connect();

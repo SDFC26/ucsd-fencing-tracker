@@ -42,7 +42,7 @@ From now on, every change pushed to the `main` branch on GitHub is deployed auto
 ## Using it
 
 - **Spectators:** open the link. No account needed. On a phone, *Add to Home Screen* gives it an app icon.
-- **Scorekeepers:** tap **Scorekeeper** at the top, enter the passcode once. The phone remembers it. **Sign out** is at the bottom of a match.
+- **Scorekeepers:** tap **Scorekeeper** at the top and enter the passcode. While a phone can change scores, a gold **Scorekeeper mode** bar shows under the tabs; tap **Exit** there to leave it. Scorekeeper mode also ends by itself after 3 hours without any change from that phone.
 - **Change the passcode:** edit the `SCOREKEEPER_PIN` secret in Cloudflare and deploy. Phones signed in with the old passcode are asked to sign in again the next time they try to change something.
 - After 10 wrong passcodes, that network is locked out for 10 minutes.
 
