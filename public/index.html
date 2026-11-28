@@ -81,9 +81,12 @@ header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; backg
 .share-hint { text-align: center; color: var(--muted); margin: 0; font-size: 14px; }
 .share-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
 .share-actions .btn { width: 100%; }
-.site-foot { padding-block: 0 32px; }
+.site-foot { padding-block: 0 32px; display: flex; flex-direction: column; gap: 10px; }
 .support { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 14px; background: var(--navy); color: var(--ink-on-navy); text-decoration: none; }
 .support:hover { filter: brightness(1.08); }
+.support.shop { background: var(--surface); color: var(--fg); border: 2px solid var(--gold); }
+.support.shop .support-text strong { color: var(--fg); }
+.support.shop .support-text span { color: var(--muted); opacity: 1; }
 .support-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .support-text strong { font: 800 19px var(--display); letter-spacing: .04em; text-transform: uppercase; color: var(--gold); }
 .support-text span { font-size: 13px; opacity: .85; }
@@ -263,6 +266,10 @@ main { padding-block: 16px 20px; display: flex; flex-direction: column; gap: 14p
   <a class="support" href="https://giveto.ucsd.edu/giving/home/?linkId=5c5bdba1-4b00-4081-b6b9-b0d5f286472a" target="_blank" rel="noopener">
     <span class="support-text"><strong>Support UC San Diego Fencing</strong><span>Give to the program through UC San Diego's giving site.</span></span>
     <span class="support-go" aria-hidden="true">Give →</span>
+  </a>
+  <a class="support shop" href="https://uc-san-diego-fencing-drop-shop.checkoutstores.com/" target="_blank" rel="noopener">
+    <span class="support-text"><strong>Team Gear Shop</strong><span>Get UC San Diego Fencing team gear.</span></span>
+    <span class="support-go" aria-hidden="true">Shop →</span>
   </a>
 </footer>
 
