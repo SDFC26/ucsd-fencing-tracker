@@ -81,6 +81,13 @@ header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; backg
 .share-hint { text-align: center; color: var(--muted); margin: 0; font-size: 14px; }
 .share-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
 .share-actions .btn { width: 100%; }
+.site-foot { padding-block: 0 32px; }
+.support { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 14px; background: var(--navy); color: var(--ink-on-navy); text-decoration: none; }
+.support:hover { filter: brightness(1.08); }
+.support-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.support-text strong { font: 800 19px var(--display); letter-spacing: .04em; text-transform: uppercase; color: var(--gold); }
+.support-text span { font-size: 13px; opacity: .85; }
+.support-go { flex: none; background: var(--gold); color: #1b1404; border-radius: 999px; padding: 8px 16px; font: 700 14px var(--body); }
 .btn-ghost { background: transparent; color: var(--ink-on-navy); border: 1px solid rgba(255,255,255,.35); border-radius: 8px; padding: 6px 12px; font: 600 13px var(--body); white-space: nowrap; }
 .skbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 0; padding: 7px max(16px, env(safe-area-inset-right, 0px)) 7px max(16px, env(safe-area-inset-left, 0px)); background: var(--gold); color: #1b1404; font-size: 13px; font-weight: 600; }
 .skbar span { min-width: 0; }
@@ -98,7 +105,7 @@ header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; backg
 .tab .mini { font-variant-numeric: tabular-nums; font-family: var(--body); font-size: 11px; font-weight: 600; letter-spacing: 0; background: rgba(255,255,255,.12); padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
 .tab .mini.final { background: var(--gold); color: #1b1404; }
 
-main { padding-block: 16px 40px; display: flex; flex-direction: column; gap: 14px; }
+main { padding-block: 16px 20px; display: flex; flex-direction: column; gap: 14px; }
 .note { font-size: 13px; color: var(--muted); text-align: center; margin: 0; }
 .note.warn { color: var(--opp); }
 
@@ -251,6 +258,13 @@ main { padding-block: 16px 40px; display: flex; flex-direction: column; gap: 14p
 <main class="wrap" id="main">
   <p class="note">Connecting to live scores…</p>
 </main>
+
+<footer class="wrap site-foot">
+  <a class="support" href="https://giveto.ucsd.edu/giving/home/?linkId=5c5bdba1-4b00-4081-b6b9-b0d5f286472a" target="_blank" rel="noopener">
+    <span class="support-text"><strong>Support UC San Diego Fencing</strong><span>Give to the program through UC San Diego's giving site.</span></span>
+    <span class="support-go" aria-hidden="true">Give →</span>
+  </a>
+</footer>
 
 <!-- New / edit meet -->
 <div class="sheet-bg" id="meet-sheet" hidden>
