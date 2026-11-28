@@ -75,6 +75,12 @@ header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; backg
 .pickers #meet-select { flex: 1 1 auto; }
 .meetpick select, .pickers select { min-width: 0; max-width: 100%; background: rgba(255,255,255,.1); color: var(--ink-on-navy); border: 1px solid rgba(255,255,255,.25); border-radius: 8px; padding: 6px 8px; font: 500 13px var(--body); }
 .pickers select option, .meetpick select option { color: #14213a; background: #fff; }
+.share-qr { align-self: center; width: min(72vw, 300px); aspect-ratio: 1; padding: 12px; background: #fff; border: 3px solid var(--gold); border-radius: 18px; }
+.share-qr img { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.share-url { text-align: center; font: 800 28px var(--display); color: var(--fg); margin: 0; overflow-wrap: anywhere; user-select: all; }
+.share-hint { text-align: center; color: var(--muted); margin: 0; font-size: 14px; }
+.share-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.share-actions .btn { width: 100%; }
 .btn-ghost { background: transparent; color: var(--ink-on-navy); border: 1px solid rgba(255,255,255,.35); border-radius: 8px; padding: 6px 12px; font: 600 13px var(--body); white-space: nowrap; }
 .skbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 0; padding: 7px max(16px, env(safe-area-inset-right, 0px)) 7px max(16px, env(safe-area-inset-left, 0px)); background: var(--gold); color: #1b1404; font-size: 13px; font-weight: 600; }
 .skbar span { min-width: 0; }
@@ -217,6 +223,7 @@ main { padding-block: 16px 40px; display: flex; flex-direction: column; gap: 14p
       <div class="brand" id="brand"><img src="/brand/icon-192.png" alt="" width="30" height="30" style="border-radius:7px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.18)">UCSD Fencing</div>
       <div class="meetpick">
         <button class="btn-new" id="btn-new" type="button" hidden>New meet</button>
+        <button class="btn-ghost" id="btn-share" type="button" aria-haspopup="dialog">Share</button>
         <button class="btn-ghost" id="btn-scorekeeper" type="button" hidden>Scorekeeper</button>
       </div>
     </div>
@@ -296,6 +303,22 @@ main { padding-block: 16px 40px; display: flex; flex-direction: column; gap: 14p
       <button class="btn primary" type="submit" id="match-save">Add match</button>
     </div>
   </form>
+</div>
+
+<!-- Share -->
+<div class="sheet-bg" id="share-sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="share-title">
+    <h2 id="share-title">Share live scores</h2>
+    <p class="share-hint">Let someone nearby scan this with their phone's camera. No app or sign-in needed.</p>
+    <div class="share-qr"><img src="/brand/qr.png" alt="QR code that opens tritonfencing.live" width="300" height="300"></div>
+    <p class="share-url" id="share-url">tritonfencing.live</p>
+    <div class="share-actions">
+      <button class="btn primary" type="button" id="share-native">Share link</button>
+      <button class="btn" type="button" id="share-copy">Copy link</button>
+    </div>
+    <p class="share-hint" id="share-msg" role="status" hidden></p>
+    <div class="sheet-actions"><button class="btn" type="button" id="share-close">Close</button></div>
+  </div>
 </div>
 
 <!-- Confirm -->
@@ -923,6 +946,31 @@ main { padding-block: 16px 40px; display: flex; flex-direction: column; gap: 14p
   // ---------- Scorekeeper sign-in ----------
   function openPin() { $("pin-in").value = ""; $("pin-err").hidden = true; $("pin-sheet").hidden = false; $("pin-in").focus(); }
   $("btn-scorekeeper").onclick = openPin;
+
+  // ---------- Share ----------
+  const SHARE_URL = "https://tritonfencing.live";
+  function shareMsg(t) { const m = $("share-msg"); m.textContent = t; m.hidden = !t; }
+  $("btn-share").onclick = () => {
+    shareMsg("");
+    // Phones without a share menu (most desktops) just get Copy link.
+    $("share-native").hidden = !navigator.share;
+    $("share-sheet").hidden = false;
+    $("share-close").focus();
+  };
+  $("share-close").onclick = () => { $("share-sheet").hidden = true; };
+  $("share-sheet").addEventListener("click", (e) => { if (e.target.id === "share-sheet") $("share-sheet").hidden = true; });
+  $("share-native").onclick = async () => {
+    try { await navigator.share({ title: "UCSD Fencing Live Scores", text: "Follow UCSD fencing live:", url: SHARE_URL }); }
+    catch (e) { /* closing the share menu is fine */ }
+  };
+  $("share-copy").onclick = async () => {
+    try { await navigator.clipboard.writeText(SHARE_URL); shareMsg("Link copied. Paste it into a text or post."); }
+    catch (e) {
+      const r = document.createRange(); r.selectNodeContents($("share-url"));
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      shareMsg("Couldn't copy automatically. The link is selected, so copy it from there.");
+    }
+  };
   $("pin-cancel").onclick = () => { $("pin-sheet").hidden = true; };
   $("pin-form").addEventListener("submit", async (e) => {
     e.preventDefault();
