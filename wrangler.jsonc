@@ -4,7 +4,9 @@
   "main": "src/worker.js",
   "compatibility_date": "2025-09-01",
   // The app (HTML, logos, icons) is served straight from ./public.
-  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // run_worker_first: every request passes through the Worker first, so look-alike
+  // domains (see src/worker.js) can be redirected to tritonfencing.live.
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
   // One Durable Object stores every meet and match and pushes live updates.
   "durable_objects": {
     "bindings": [{ "name": "MEET_HUB", "class_name": "MeetHub" }]

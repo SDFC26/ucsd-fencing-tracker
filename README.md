@@ -37,6 +37,8 @@ Everything runs on Cloudflare's free plan as one Worker:
 
 From now on, every change pushed to the `main` branch on GitHub is deployed automatically.
 
+**Look-alike addresses:** `tritonsfencing.live`, `www.tritonsfencing.live` and `www.tritonfencing.live` redirect to `https://tritonfencing.live` (see `REDIRECT_HOSTS` in `src/worker.js`). Each one must also be added to the Worker as a **Custom domain** (Production).
+
 **Optional, your own address:** Worker → **Settings → Domains & Routes → Add → Custom domain** (the domain must be on your Cloudflare account).
 
 ## Using it

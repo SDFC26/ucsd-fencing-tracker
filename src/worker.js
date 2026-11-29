@@ -18,9 +18,16 @@ const BOUTS_PER_WEAPON = 9;
 const MAX_FAILED_LOGINS = 10;          // per IP, per window
 const FAILED_LOGIN_WINDOW_MS = 10 * 60 * 1000;
 
+// The address everyone should end up on, and look-alike addresses that send people there.
+const MAIN_HOST = "tritonfencing.live";
+const REDIRECT_HOSTS = new Set(["www.tritonfencing.live", "tritonsfencing.live", "www.tritonsfencing.live"]);
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (REDIRECT_HOSTS.has(url.hostname)) {
+      return Response.redirect("https://" + MAIN_HOST + url.pathname + url.search, 301);
+    }
     if (url.pathname.startsWith("/api/")) {
       const hub = env.MEET_HUB.get(env.MEET_HUB.idFromName("season"));
       return hub.fetch(request);
