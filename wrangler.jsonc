@@ -4,9 +4,14 @@
   "main": "src/worker.js",
   "compatibility_date": "2025-09-01",
   // The app (HTML, logos, icons) is served straight from ./public.
-  // run_worker_first: every request passes through the Worker first, so look-alike
-  // domains (see src/worker.js) can be redirected to tritonfencing.live.
-  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true },
+  // Only the page itself and the API pass through the Worker (so look-alike domains can be
+  // redirected, see src/worker.js). Logos, icons and other files are served directly as
+  // static assets, which don't count toward the Workers free-plan request limit.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/", "/index.html", "/api/*"]
+  },
   // One Durable Object stores every meet and match and pushes live updates.
   "durable_objects": {
     "bindings": [{ "name": "MEET_HUB", "class_name": "MeetHub" }]
