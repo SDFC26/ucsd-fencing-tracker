@@ -1,6 +1,13 @@
 {
  "events": [
   {
+   "id": "72586e272k4h2w31",
+   "name": "Wellesley vs UCSD Dual",
+   "date": "2027-01-13",
+   "createdAt": 1795719940466,
+   "updatedAt": 1795719940466
+  },
+  {
    "id": "r5rlolp4mic3a6qz4duq",
    "createdAt": 1795711912281,
    "date": "2026-11-08",
@@ -16,6 +23,28 @@
   }
  ],
  "matches": [
+  {
+   "id": "xaqfvd3bgfgp6oktl2l0",
+   "eventId": "wbz4lt0wq4pfegr4l58j",
+   "gender": "men",
+   "opponent": "Brandeis",
+   "short": "Brandeis",
+   "logo": "brandeis",
+   "createdAt": 1795711476834,
+   "updatedAt": 1796162162800,
+   "sabre": {
+    "u": 6,
+    "o": 3
+   },
+   "foil": {
+    "u": 2,
+    "o": 7
+   },
+   "epee": {
+    "u": 6,
+    "o": 3
+   }
+  },
   {
    "id": "43xlkqb2my1hn44ua0l1",
    "eventId": "wbz4lt0wq4pfegr4l58j",
@@ -36,28 +65,6 @@
    "epee": {
     "u": 7,
     "o": 2
-   }
-  },
-  {
-   "id": "45oqkevlk8alhgw8w6su",
-   "eventId": "wbz4lt0wq4pfegr4l58j",
-   "gender": "women",
-   "opponent": "Ohio State",
-   "short": "Ohio State",
-   "logo": "the-ohio-state-university",
-   "createdAt": 1795711737349,
-   "updatedAt": 1795711770681,
-   "sabre": {
-    "u": 5,
-    "o": 4
-   },
-   "foil": {
-    "u": 6,
-    "o": 3
-   },
-   "epee": {
-    "u": 5,
-    "o": 4
    }
   },
   {
@@ -83,25 +90,47 @@
    }
   },
   {
-   "id": "71yyl83nvvxwzbrqjk2q",
-   "eventId": "r5rlolp4mic3a6qz4duq",
-   "gender": "men",
-   "opponent": "Air Force",
-   "short": "Air Force",
-   "logo": "u-s-air-force-academy",
-   "createdAt": 1795712029131,
-   "updatedAt": 1795712079877,
+   "id": "45oqkevlk8alhgw8w6su",
+   "eventId": "wbz4lt0wq4pfegr4l58j",
+   "gender": "women",
+   "opponent": "Ohio State",
+   "short": "Ohio State",
+   "logo": "the-ohio-state-university",
+   "createdAt": 1795711737349,
+   "updatedAt": 1795711770681,
    "sabre": {
-    "u": 3,
-    "o": 6
+    "u": 5,
+    "o": 4
    },
    "foil": {
-    "u": 7,
-    "o": 2
+    "u": 6,
+    "o": 3
    },
    "epee": {
     "u": 5,
     "o": 4
+   }
+  },
+  {
+   "id": "huqpejfpmif1tymf3k7t",
+   "eventId": "wbz4lt0wq4pfegr4l58j",
+   "gender": "men",
+   "opponent": "Stanford",
+   "short": "Stanford",
+   "logo": "stanford-university",
+   "createdAt": 1795711794078,
+   "updatedAt": 1795711835617,
+   "sabre": {
+    "u": 5,
+    "o": 4
+   },
+   "foil": {
+    "u": 4,
+    "o": 5
+   },
+   "epee": {
+    "u": 2,
+    "o": 7
    }
   },
   {
@@ -134,7 +163,7 @@
    "short": "UIW",
    "logo": "university-of-the-incarnate-word",
    "createdAt": 1795711927004,
-   "updatedAt": 1795713431464,
+   "updatedAt": 1796227324179,
    "sabre": {
     "u": 6,
     "o": 3
@@ -146,72 +175,6 @@
    "epee": {
     "u": 6,
     "o": 3
-   }
-  },
-  {
-   "id": "huqpejfpmif1tymf3k7t",
-   "eventId": "wbz4lt0wq4pfegr4l58j",
-   "gender": "men",
-   "opponent": "Stanford",
-   "short": "Stanford",
-   "logo": "stanford-university",
-   "createdAt": 1795711794078,
-   "updatedAt": 1795711835617,
-   "sabre": {
-    "u": 5,
-    "o": 4
-   },
-   "foil": {
-    "u": 4,
-    "o": 5
-   },
-   "epee": {
-    "u": 2,
-    "o": 7
-   }
-  },
-  {
-   "id": "n0l47yvezjvq4xq44kmt",
-   "eventId": "r5rlolp4mic3a6qz4duq",
-   "gender": "women",
-   "opponent": "Air Force",
-   "short": "Air Force",
-   "logo": "u-s-air-force-academy",
-   "createdAt": 1795712089027,
-   "updatedAt": 1795712141921,
-   "sabre": {
-    "u": 8,
-    "o": 1
-   },
-   "foil": {
-    "u": 8,
-    "o": 1
-   },
-   "epee": {
-    "u": 5,
-    "o": 4
-   }
-  },
-  {
-   "id": "rjfn1cl2517equouxamd",
-   "eventId": "r5rlolp4mic3a6qz4duq",
-   "gender": "women",
-   "opponent": "Brandeis",
-   "short": "Brandeis",
-   "logo": "brandeis",
-   "createdAt": 1795712203421,
-   "updatedAt": 1795712233645,
-   "sabre": {
-    "u": 3,
-    "o": 6
-   },
-   "foil": {
-    "u": 8,
-    "o": 1
-   },
-   "epee": {
-    "u": 5,
-    "o": 4
    }
   },
   {
@@ -237,6 +200,50 @@
    }
   },
   {
+   "id": "71yyl83nvvxwzbrqjk2q",
+   "eventId": "r5rlolp4mic3a6qz4duq",
+   "gender": "men",
+   "opponent": "Air Force",
+   "short": "Air Force",
+   "logo": "u-s-air-force-academy",
+   "createdAt": 1795712029131,
+   "updatedAt": 1795712079877,
+   "sabre": {
+    "u": 3,
+    "o": 6
+   },
+   "foil": {
+    "u": 7,
+    "o": 2
+   },
+   "epee": {
+    "u": 5,
+    "o": 4
+   }
+  },
+  {
+   "id": "n0l47yvezjvq4xq44kmt",
+   "eventId": "r5rlolp4mic3a6qz4duq",
+   "gender": "women",
+   "opponent": "Air Force",
+   "short": "Air Force",
+   "logo": "u-s-air-force-academy",
+   "createdAt": 1795712089027,
+   "updatedAt": 1795712141921,
+   "sabre": {
+    "u": 8,
+    "o": 1
+   },
+   "foil": {
+    "u": 8,
+    "o": 1
+   },
+   "epee": {
+    "u": 5,
+    "o": 4
+   }
+  },
+  {
    "id": "v78eof74k3injmt3pe3p",
    "eventId": "r5rlolp4mic3a6qz4duq",
    "gender": "men",
@@ -259,25 +266,25 @@
    }
   },
   {
-   "id": "xaqfvd3bgfgp6oktl2l0",
-   "eventId": "wbz4lt0wq4pfegr4l58j",
-   "gender": "men",
+   "id": "rjfn1cl2517equouxamd",
+   "eventId": "r5rlolp4mic3a6qz4duq",
+   "gender": "women",
    "opponent": "Brandeis",
    "short": "Brandeis",
    "logo": "brandeis",
-   "createdAt": 1795711476834,
-   "updatedAt": 1795713548759,
+   "createdAt": 1795712203421,
+   "updatedAt": 1795712233645,
    "sabre": {
-    "u": 6,
-    "o": 3
+    "u": 3,
+    "o": 6
    },
    "foil": {
-    "u": 2,
-    "o": 7
+    "u": 8,
+    "o": 1
    },
    "epee": {
-    "u": 6,
-    "o": 3
+    "u": 5,
+    "o": 4
    }
   },
   {
@@ -300,6 +307,50 @@
    "epee": {
     "u": 1,
     "o": 8
+   }
+  },
+  {
+   "id": "2z37455q4e6q4q1e",
+   "eventId": "72586e272k4h2w31",
+   "gender": "women",
+   "opponent": "Wellesley",
+   "short": "Wellesley",
+   "logo": "wellesley",
+   "createdAt": 1795719959680,
+   "updatedAt": 1795719959680,
+   "sabre": {
+    "u": 0,
+    "o": 0
+   },
+   "foil": {
+    "u": 0,
+    "o": 0
+   },
+   "epee": {
+    "u": 0,
+    "o": 0
+   }
+  },
+  {
+   "id": "1j4f5v4e036s5r4t",
+   "eventId": "72586e272k4h2w31",
+   "gender": "women",
+   "opponent": "Wellesley",
+   "short": "Wellesley",
+   "logo": "wellesley",
+   "createdAt": 1795719972244,
+   "updatedAt": 1795719972244,
+   "sabre": {
+    "u": 0,
+    "o": 0
+   },
+   "foil": {
+    "u": 0,
+    "o": 0
+   },
+   "epee": {
+    "u": 0,
+    "o": 0
    }
   }
  ]
